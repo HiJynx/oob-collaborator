@@ -1,0 +1,29 @@
+[Unit]
+Description=OOB Collaborator (out-of-band interaction server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Read config from /etc/oob-collaborator.env (OOB_DOMAIN, OOB_PUBLIC_IP, OOB_TOKEN, ...)
+EnvironmentFile=/etc/oob-collaborator.env
+WorkingDirectory=/opt/oob-collaborator
+ExecStart=/usr/bin/python3 /opt/oob-collaborator/oob_server.py
+Restart=on-failure
+RestartSec=3
+
+# Allow binding ports 53/80/443 without running as full root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+User=oob
+Group=oob
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/oob-collaborator
+
+[Install]
+WantedBy=multi-user.target
